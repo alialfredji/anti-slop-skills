@@ -13,9 +13,12 @@ cd anti-slop-skills && ./install.sh
 
 Restart Claude Code. Type `/` and check the skills show up.
 
+Optional: `./scripts/check-upstream.sh` to confirm nothing changed upstream since 2 Dec.
+
 ## 2. Try them (about 1-2 hours)
 
 - [ ] **grill-me**: `/grill-me` on a small feature idea. Did the questions catch something I hadn't decided?
+- [ ] **grill-with-docs**: `/grill-with-docs` in the test repo on a real change. Did it write a useful `GLOSSARY.md`? Any ADR, and was it worth it?
 - [ ] **show-me**: after the agent explains something, `/show-me`. Easier to read than the prose?
 - [ ] **principle-prove-it-works**: ask the agent to apply it before saying done. Did the final message include real proof?
 - [ ] **install-anti-slop**: in a TypeScript repo. Say yes or no to the Cloudflare config it suggests. Run lint. How many hits, and are they real?

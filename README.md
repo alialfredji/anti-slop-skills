@@ -5,7 +5,7 @@ A starter kit of agent skills that stop AI coding agents from shipping slop.
 **Slop** = AI output you didn't check, that costs the reader more effort to understand than it cost to make.
 
 These skills make the agent:
-1. **agree on the plan with you first** (grill-me)
+1. **agree on the plan with you first** (grill-me, grill-with-docs)
 2. **explain with pictures, not walls of text** (show-me)
 3. **follow lint rules that catch AI code habits** (anti-slop)
 4. **prove its work on the real app** (pstack verification)
@@ -37,6 +37,7 @@ Restart Claude Code, type `/`, and try `/grill-me` on your next feature.
 | Install and try them | [TESTING.md](TESTING.md) |
 | See the exact instructions an agent gets | `skills/<name>/SKILL.md` |
 | Check where everything came from | [CREDITS.md](CREDITS.md) |
+| Check if the skills are still current | [Staying up to date](#staying-up-to-date) |
 
 ## Repo layout
 
@@ -47,7 +48,9 @@ anti-slop-skills/
 ├── CREDITS.md       # authors, source repos, commits, licenses
 ├── install.sh       # copies skills into Claude Code
 ├── licenses/        # full license text per author
-└── skills/          # 12 skills, one folder each (SKILL.md + LICENSE)
+├── scripts/
+│   └── check-upstream.sh   # are the copies behind the originals?
+└── skills/          # 14 skills, one folder each (SKILL.md + LICENSE)
 ```
 
 ---
@@ -56,7 +59,10 @@ anti-slop-skills/
 
 | Skill | From | What it does | Use it when |
 |---|---|---|---|
-| `grill-me` + `grilling` | Matt Pocock | The agent interviews you in rounds until the plan has no open questions | Before building anything that's not tiny |
+| `grill-me` | Matt Pocock | The agent interviews you in rounds until the idea has no open questions. Writes no files | Any idea, code or not, no repo needed |
+| `grill-with-docs` | Matt Pocock | Same interview inside a repo. Writes agreed terms to `GLOSSARY.md` and big decisions to `docs/adr/` | Planning a change in a repo, one session |
+| `grilling` | Matt Pocock | The interview engine both grill skills call. You don't run it yourself | Installed as a dependency |
+| `domain-modeling` | Matt Pocock | Challenges fuzzy words, writes the glossary and decision records. Called by `grill-with-docs` | Installed as a dependency; also works on its own |
 | `show-me` | HumanLayer (Dex Horthy) | The agent explains with trees, diagrams, diffs and small HTML pages instead of paragraphs | Whenever an answer feels like a wall of text |
 | `visual-pr` | HumanLayer | Writes the PR description as a short visual outline of the change | Opening a PR for agent-written code |
 | `install-anti-slop` | Dillon Mulroy | Installs lint rules that block common AI code patterns in TypeScript | Once per TypeScript repo |
@@ -72,6 +78,7 @@ Plain-word notes:
 - **Skill**: a folder with a `SKILL.md` file. The agent reads it and follows the steps. You start most of these by typing `/skill-name`.
 - **Lint rule**: an automatic check that flags bad code patterns before review.
 - **Formal verification**: checking every possible case in a defined scope instead of just the tests someone wrote.
+- **ADR** (architecture decision record): a short file explaining one hard-to-reverse decision and why it was made.
 
 ---
 
@@ -79,7 +86,7 @@ Plain-word notes:
 
 ```mermaid
 flowchart LR
-  A[Idea] --> B["/grill-me<br/>agree on the plan"]
+  A[Idea] --> B["/grill-me or /grill-with-docs<br/>agree on the plan"]
   B --> C["/show-me<br/>see the design"]
   C --> D[Agent builds<br/>in small green steps]
   D --> E["anti-slop lint<br/>blocks slop patterns"]
@@ -93,7 +100,8 @@ This lines up with Dex Horthy's talk ([12 Rules for a Software Factory](https://
 
 | Talk idea | Skill that does it |
 |---|---|
-| Plan before you build | `grill-me` |
+| Plan before you build | `grill-me`, `grill-with-docs` |
+| Unify your forge: keep decisions next to the code | `grill-with-docs` (glossary + ADRs in the repo) |
 | Align visually | `show-me`, `visual-pr` |
 | Let agents test their work | `create-verification-skill`, `principle-prove-it-works` |
 | Fight slop with lint rules | `install-anti-slop` |
@@ -121,6 +129,36 @@ The agent asks every question it can ask right now, numbered, with its own recom
 ```
 
 Done when every branch of the plan is settled. It does not start building until you confirm.
+
+### grill-with-docs
+
+Same rounds of questions, but it reads your code and writes files while you talk:
+
+| What got settled | Where it goes |
+|---|---|
+| A term (the project's word for a thing) | `GLOSSARY.md`, the moment it's agreed |
+| A decision that is hard to undo, surprising, and a real trade-off | `docs/adr/0001-....md` |
+| Everything else | Only the chat. Ask for a spec before you clear it |
+
+It also catches mismatches *(illustrative)*:
+```
+Your glossary says "booking" is a confirmed slot, but you just used it
+for a pending request. Which one is it?
+```
+
+Most sessions write zero ADRs. That's by design.
+
+### Which grilling skill to use
+
+Matt's own guide:
+
+| What you have | Use |
+|---|---|
+| Not in a repo, or not about code | `grill-me` |
+| A repo and a change you can settle in one session | `grill-with-docs` |
+| Something too big for one session | [wayfinder](https://www.aihero.dev/skills-wayfinder) (not copied here, see below) |
+
+Tips from Matt: start in a fresh chat, keep plan mode off, and push back. If you just say "agreed" 40 times, you decided nothing.
 
 ### show-me
 
@@ -258,7 +296,35 @@ npx skills add humanlayer/skills --skill show-me
 npx skills add humanlayer/skills --skill visual-pr
 npx skills add dmmulroy/anti-slop --skill install-anti-slop
 npx skills@latest add mattpocock/skills --skill=grill-me --skill=grilling
+npx skills@latest add mattpocock/skills --skill=grill-with-docs --skill=grilling --skill=domain-modeling
 ```
+
+Install skills in their groups. `grill-me` and `grill-with-docs` are one-line wrappers; without `grilling` (and `domain-modeling` for grill-with-docs) they do nothing.
+
+---
+
+## Staying up to date
+
+These are copies, so they can fall behind the originals. Check with:
+
+```bash
+./scripts/check-upstream.sh
+```
+
+It compares the commit each skill was copied from (in [CREDITS.md](CREDITS.md)) with the latest commit upstream, and prints a compare link when there are changes.
+
+Last check: **2 Dec 2026, all 4 sources up to date.**
+
+**Not copied, on purpose:**
+
+| Skill | Why not | Get it from |
+|---|---|---|
+| `wayfinder` (Matt) | Needs Matt's `/setup-matt-pocock-skills` and an issue tracker setup; copying one piece would break it | `npx skills@latest add mattpocock/skills` (full set) |
+| Rest of Matt's set (tdd, to-spec, code-review, ...) | Out of scope for this kit | https://github.com/mattpocock/skills |
+| rpi, improve-claude-md and others (HumanLayer) | Not part of the talk's ideas | https://github.com/humanlayer/skills |
+| Rest of pstack | Only the verification skills are here | https://github.com/cursor/plugins/tree/main/pstack |
+
+If you'd rather always have the newest version and don't need one place to read, install straight from the originals with `npx skills add` instead of using this copy.
 
 pstack originals: https://github.com/cursor/plugins/tree/main/pstack
 
