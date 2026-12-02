@@ -1,10 +1,54 @@
 # anti-slop-skills
 
-One place for the agent skills I want to try for planning, explaining, reviewing and proving AI-written code.
+A starter kit of agent skills that stop AI coding agents from shipping slop.
 
-Everything in `skills/` is copied as-is from the original authors (all MIT). Credits, source commits and licenses are in [CREDITS.md](CREDITS.md).
+**Slop** = AI output you didn't check, that costs the reader more effort to understand than it cost to make.
 
-**Start here:** read the table, then follow [TESTING.md](TESTING.md) to install and try them.
+These skills make the agent:
+1. **agree on the plan with you first** (grill-me)
+2. **explain with pictures, not walls of text** (show-me)
+3. **follow lint rules that catch AI code habits** (anti-slop)
+4. **prove its work on the real app** (pstack verification)
+5. **hand you a PR you can review in a minute** (visual-pr)
+
+It's a personal collection. Everything in `skills/` is copied unchanged from its original author (all MIT). Credits, source commits and licenses are in [CREDITS.md](CREDITS.md).
+
+## Why this exists
+
+Dex Horthy's talk [12 Rules for a Software Factory That Doesn't Ship Slop](https://www.youtube.com/watch?v=-NFMsM2y0Vk) argues that agent-built software still needs good engineering: plan first, see the design, lint, let agents test, keep humans reviewing. The skills in this repo are the most popular open-source versions of those ideas, collected in one place so I can try them together.
+
+## Quick start
+
+```bash
+git clone https://github.com/alialfredji/anti-slop-skills.git
+cd anti-slop-skills
+./install.sh          # copies all skills to ~/.claude/skills
+```
+
+Restart Claude Code, type `/`, and try `/grill-me` on your next feature.
+
+## Where to read
+
+| If you want to... | Read |
+|---|---|
+| Know what each skill does | [The skills at a glance](#the-skills-at-a-glance) |
+| See what the output looks like | [What each output looks like](#what-each-output-looks-like) |
+| Understand how they work together | [How they fit together](#how-they-fit-together) |
+| Install and try them | [TESTING.md](TESTING.md) |
+| See the exact instructions an agent gets | `skills/<name>/SKILL.md` |
+| Check where everything came from | [CREDITS.md](CREDITS.md) |
+
+## Repo layout
+
+```text
+anti-slop-skills/
+├── README.md        # this guide
+├── TESTING.md       # step-by-step trial plan
+├── CREDITS.md       # authors, source repos, commits, licenses
+├── install.sh       # copies skills into Claude Code
+├── licenses/        # full license text per author
+└── skills/          # 12 skills, one folder each (SKILL.md + LICENSE)
+```
 
 ---
 
